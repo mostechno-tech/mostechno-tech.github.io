@@ -1,30 +1,7 @@
-# MOSTECHNO — Digital Studio Website
+# MOSTECHNO — Tech Download Platform
+Arabic RTL download portal for Windows software, Android apps, PlayStation utilities/guides, and technical tools.
 
-موقع تعريفي عربي باتجاه RTL لشركة MOSTECHNO للخدمات التقنية والبرمجية، بتصميم داكن ولمسات زرقاء مستقبلية.
+See [SETUP.md](SETUP.md) for Supabase configuration, admin account setup, security policies, and GitHub Pages deployment.
 
-## تشغيل الموقع محلياً
-لا يحتاج المشروع إلى تثبيت أي حزم:
-1. حمّل أو فك ضغط ملفات المشروع.
-2. افتح `index.html` في المتصفح.
-
-## النشر على GitHub Pages
-1. أنشئ مستودعاً جديداً على GitHub باسم `mostechno` (أو أي اسم تفضله).
-2. ارفع الملفات الموجودة في هذا المجلد إلى جذر المستودع: `index.html`, `style.css`, `script.js`, `README.md`.
-3. من المستودع افتح **Settings → Pages**.
-4. ضمن **Build and deployment** اختر **Deploy from a branch**.
-5. اختر الفرع `main` والمجلد `/ (root)` ثم اضغط **Save**.
-6. بعد اكتمال النشر سيظهر رابط الموقع في صفحة GitHub Pages.
-
-## تخصيص معلومات التواصل
-- غيّر `hello@mostechno.com` في `index.html` و`script.js` إلى بريدك الحقيقي.
-- نموذج التواصل يفتح تطبيق البريد لدى الزائر باستخدام `mailto:`؛ لا يخزّن الرسائل على خادم. لاستقبال الرسائل مباشرة داخل الموقع، اربطه لاحقاً بخدمة نماذج أو Backend.
-- عدّل النصوص والخدمات ونماذج الأعمال بما يتوافق مع خدمات الشركة الفعلية.
-
-## بنية المشروع
-```text
-mostechno/
-├── index.html
-├── style.css
-├── script.js
-└── README.md
-```
+**Live site:** https://mostechno-tech.github.io/
+**Admin dashboard:** https://mostechno-tech.github.io/admin.html
