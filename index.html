@@ -1,35 +1,270 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="MOSTECHNO — منصة البرامج والتطبيقات والأدوات التقنية.">
+<meta name="theme-color" content="#070b13">
 <title>MOSTECHNO | منصة البرامج والتقنية</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script><script defer src="app.js"></script>
+<script src="config.js"></script>
+<script defer src="app.js"></script>
 </head>
+
 <body>
-<header class="topbar"><a class="brand" href="#home"><span class="brand-mark">M.</span><span>MOSTECHNO<small>TECH DOWNLOADS</small></span></a>
+
+<header class="topbar">
+<a class="brand" href="#home">
+<span class="brand-mark">M.</span>
+<span>MOSTECHNO<small>TECH DOWNLOADS</small></span>
+</a>
+
 <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">☰</button>
-<nav id="nav"><a href="#home">الرئيسية</a><a href="#categories">الأقسام</a><a href="#downloads">التحميلات</a><a href="#about">عن المنصة</a><a href="#contact">تواصل معنا</a></nav>
-<a class="admin-link" href="admin.html">دخول المدير ↗</a></header>
+
+<nav id="nav">
+<a href="#home">الرئيسية</a>
+<a href="#categories">الأقسام</a>
+<a href="#downloads">التحميلات</a>
+<a href="#about">عن المنصة</a>
+<a href="#contact">تواصل معنا</a>
+</nav>
+
+<a class="admin-link" href="admin.html">دخول المدير ↗</a>
+</header>
+
 <main>
-<section class="hero" id="home"><div class="hero-grid"></div><div class="hero-copy"><span class="eyebrow"><i></i> وجهتك الرقمية للبرامج والأدوات</span><h1>كل أدواتك التقنية،<br><em>في مكان واحد.</em></h1><p>اكتشف برامج الكمبيوتر وتطبيقات Android وأدوات PlayStation وملفات تقنية مختارة بعناية من MOSTECHNO.</p><div class="hero-actions"><a class="btn primary" href="#downloads">استكشف التحميلات <b>↓</b></a><a class="btn ghost" href="#categories">تصفح الأقسام</a></div><div class="hero-note"><span>01 / DOWNLOAD HUB</span><span>اختيارات تقنية في مكان واحد</span></div></div><div class="hero-art"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="device-card main-device"><div class="window-dots"><i></i><i></i><i></i></div><div class="screen-logo">M<span>.</span></div><div class="screen-line wide"></div><div class="screen-line"></div><div class="screen-pills"><b>WINDOWS</b><b>ANDROID</b><b>GAMING</b></div></div><div class="float-chip chip-one">⌘ <span>SOFTWARE</span></div><div class="float-chip chip-two">✳ <span>TOOLS</span></div><div class="glow"></div></div></section>
-<section class="stats"><div><strong>04</strong><span>أقسام رئيسية</span></div><div><strong>24/7</strong><span>تصفح وتحميل</span></div><div><strong>100%</strong><span>تركيز على الوضوح</span></div></section>
-<section class="section" id="categories"><div class="section-head"><div><span class="eyebrow">EXPLORE CATEGORIES</span><h2>اختر منصتك،<br><em>وابدأ الاستكشاف.</em></h2></div><p>أقسام منظمة تساعدك تصل للبرنامج أو الأداة المناسبة بسرعة.</p></div><div class="category-grid">
-<a class="category-card" href="#downloads" data-filter-link="windows"><span class="cat-icon">▣</span><span class="cat-index">01 / PC</span><h3>برامج الكمبيوتر</h3><p>Windows · أدوات النظام · الإنتاجية</p><b>استكشف القسم ↗</b></a>
-<a class="category-card" href="#downloads" data-filter-link="android"><span class="cat-icon">◉</span><span class="cat-index">02 / MOBILE</span><h3>تطبيقات Android</h3><p>تطبيقات · APK · أدوات الهاتف</p><b>استكشف القسم ↗</b></a>
-<a class="category-card" href="#downloads" data-filter-link="playstation"><span class="cat-icon">△</span><span class="cat-index">03 / CONSOLE</span><h3>قسم PlayStation</h3><p>أدوات مساعدة · تحديثات · أدلة</p><b>استكشف القسم ↗</b></a>
-<a class="category-card" href="#downloads" data-filter-link="tools"><span class="cat-icon">⌘</span><span class="cat-index">04 / UTILITIES</span><h3>السوفتوير والأدوات</h3><p>ملفات تقنية · صيانة · أدوات متنوعة</p><b>استكشف القسم ↗</b></a>
-</div></section>
-<section class="downloads section" id="downloads"><div class="section-head"><div><span class="eyebrow">LATEST RELEASES</span><h2>أحدث <em>التحميلات.</em></h2></div><p>حمّل الملفات المنشورة من إدارة MOSTECHNO.</p></div>
-<div class="toolbar"><label class="searchbox">⌕ <input id="searchInput" type="search" placeholder="ابحث عن برنامج أو أداة..."></label><div class="filters" id="filters"><button class="filter active" data-filter="all">الكل</button><button class="filter" data-filter="windows">كمبيوتر</button><button class="filter" data-filter="android">Android</button><button class="filter" data-filter="playstation">PlayStation</button><button class="filter" data-filter="tools">أدوات</button></div></div>
-<div class="software-grid" id="softwareGrid"><div class="loading-state"><span class="loader"></span><p>جاري تحميل المكتبة...</p></div></div><p class="empty-state hidden" id="emptyState">لا توجد برامج منشورة في هذا القسم حالياً. تابعنا قريباً.</p>
+
+<!-- HERO -->
+<section class="hero" id="home">
+
+<div class="hero-grid"></div>
+
+<div class="hero-copy">
+<span class="eyebrow"><i></i> وجهتك الرقمية للبرامج والأدوات</span>
+
+<h1>
+كل أدواتك التقنية،
+<br>
+<em>في مكان واحد.</em>
+</h1>
+
+<p>
+اكتشف برامج الكمبيوتر وتطبيقات Android وأدوات PlayStation وملفات تقنية مختارة بعناية من MOSTECHNO.
+</p>
+
+<div class="hero-actions">
+<a class="btn primary" href="#downloads">استكشف التحميلات <b>↓</b></a>
+<a class="btn ghost" href="#categories">تصفح الأقسام</a>
+</div>
+
+<div class="hero-note">
+<span>01 / DOWNLOAD HUB</span>
+<span>اختيارات تقنية في مكان واحد</span>
+</div>
+</div>
+
+<!-- دائرة الأجهزة المتحركة -->
+<div class="hero-art">
+
+<div class="glow"></div>
+<div class="orbit orbit-a"></div>
+<div class="orbit orbit-b"></div>
+
+<div class="orbit-stage">
+
+<div class="orbit-center">
+<div class="center-logo">M<span>.</span></div>
+<strong>MOSTECHNO</strong>
+<small>TECHNOLOGY HUB</small>
+</div>
+
+<!-- PS4 -->
+<div class="orbit-item orbit-ps4">
+<div class="device-counter">
+<div class="ps4-device">
+<div class="ps4-top"></div>
+<div class="ps4-bottom"></div>
+<div class="ps4-light"></div>
+</div>
+<span class="device-caption">PLAYSTATION 4</span>
+</div>
+</div>
+
+<!-- LAPTOP -->
+<div class="orbit-item orbit-laptop">
+<div class="device-counter">
+<div class="laptop-device">
+<div class="laptop-screen">
+<div class="laptop-screen-logo">M<span>.</span></div>
+<div class="laptop-screen-line"></div>
+<div class="laptop-screen-line short"></div>
+</div>
+<div class="laptop-base"></div>
+</div>
+<span class="device-caption">LAPTOP</span>
+</div>
+</div>
+
+<!-- HONOR X9d -->
+<div class="orbit-item orbit-honor">
+<div class="device-counter">
+<div class="honor-device">
+<div class="honor-camera camera-one"></div>
+<div class="honor-camera camera-two"></div>
+<div class="honor-camera camera-three"></div>
+<div class="honor-flash"></div>
+<div class="honor-brand">HONOR</div>
+</div>
+<span class="device-caption">HONOR X9d</span>
+</div>
+</div>
+
+</div>
+
+<div class="float-chip chip-one">✦ <span>SOFTWARE</span></div>
+<div class="float-chip chip-two">⌘ <span>TECHNOLOGY</span></div>
+
+<div class="orbit-status">
+<i></i> EXPLORE THE FUTURE
+</div>
+
+</div>
 </section>
-<section class="manifesto" id="about"><span class="eyebrow">ABOUT MOSTECHNO</span><h2>تقنية أوضح.<br><em>تجربة أسهل.</em></h2><p>نعمل على تنظيم البرامج والأدوات الرقمية في مساحة واحدة، مع معلومات واضحة وروابط تحميل مباشرة للملفات التي نملك حق توزيعها.</p><a href="mailto:mos3bko.technology@gmail.com">تواصل مع MOSTECHNO ↗</a></section>
-<section class="contact section" id="contact"><div><span class="eyebrow">LET'S CONNECT</span><h2>عندك سؤال أو<br><em>ملف تقني تقترحه؟</em></h2></div><a class="contact-email" href="mailto:mos3bko.technology@gmail.com">mos3bko.technology@gmail.com ↗</a></section>
+
+<!-- STATS -->
+<section class="stats">
+<div><strong>04</strong><span>أقسام رئيسية</span></div>
+<div><strong>24/7</strong><span>تصفح وتحميل</span></div>
+<div><strong>100%</strong><span>تركيز على الوضوح</span></div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section" id="categories">
+
+<div class="section-head">
+<div>
+<span class="eyebrow">EXPLORE CATEGORIES</span>
+<h2>اختر منصتك،<br><em>وابدأ الاستكشاف.</em></h2>
+</div>
+<p>أقسام منظمة تساعدك تصل للبرنامج أو الأداة المناسبة بسرعة.</p>
+</div>
+
+<div class="category-grid">
+
+<a class="category-card" href="#downloads" data-filter-link="windows">
+<span class="cat-icon">▣</span>
+<span class="cat-index">01 / PC</span>
+<h3>برامج الكمبيوتر</h3>
+<p>Windows · أدوات النظام · الإنتاجية</p>
+<b>استكشف القسم ↗</b>
+</a>
+
+<a class="category-card" href="#downloads" data-filter-link="android">
+<span class="cat-icon">◉</span>
+<span class="cat-index">02 / MOBILE</span>
+<h3>تطبيقات Android</h3>
+<p>تطبيقات · APK · أدوات الهاتف</p>
+<b>استكشف القسم ↗</b>
+</a>
+
+<a class="category-card" href="#downloads" data-filter-link="playstation">
+<span class="cat-icon">△</span>
+<span class="cat-index">03 / CONSOLE</span>
+<h3>قسم PlayStation</h3>
+<p>أدوات مساعدة · تحديثات · أدلة</p>
+<b>استكشف القسم ↗</b>
+</a>
+
+<a class="category-card" href="#downloads" data-filter-link="tools">
+<span class="cat-icon">⌘</span>
+<span class="cat-index">04 / UTILITIES</span>
+<h3>السوفتوير والأدوات</h3>
+<p>ملفات تقنية · صيانة · أدوات متنوعة</p>
+<b>استكشف القسم ↗</b>
+</a>
+
+</div>
+</section>
+
+<!-- DOWNLOADS -->
+<section class="downloads section" id="downloads">
+
+<div class="section-head">
+<div>
+<span class="eyebrow">LATEST RELEASES</span>
+<h2>أحدث <em>التحميلات.</em></h2>
+</div>
+<p>حمّل الملفات المنشورة من إدارة MOSTECHNO.</p>
+</div>
+
+<div class="toolbar">
+
+<label class="searchbox">
+⌕
+<input id="searchInput" type="search" placeholder="ابحث عن برنامج أو أداة...">
+</label>
+
+<div class="filters" id="filters">
+<button class="filter active" data-filter="all">الكل</button>
+<button class="filter" data-filter="windows">كمبيوتر</button>
+<button class="filter" data-filter="android">Android</button>
+<button class="filter" data-filter="playstation">PlayStation</button>
+<button class="filter" data-filter="tools">أدوات</button>
+</div>
+
+</div>
+
+<div class="software-grid" id="softwareGrid">
+<div class="loading-state">
+<span class="loader"></span>
+<p>جاري تحميل المكتبة...</p>
+</div>
+</div>
+
+<p class="empty-state hidden" id="emptyState">
+لا توجد برامج منشورة في هذا القسم حالياً. تابعنا قريباً.
+</p>
+
+</section>
+
+<!-- ABOUT -->
+<section class="manifesto" id="about">
+<span class="eyebrow">ABOUT MOSTECHNO</span>
+<h2>تقنية أوضح.<br><em>تجربة أسهل.</em></h2>
+<p>
+نعمل على تنظيم البرامج والأدوات الرقمية في مساحة واحدة، مع معلومات واضحة وروابط تحميل مباشرة للملفات التي نملك حق توزيعها.
+</p>
+<a href="mailto:mos3bko.technology@gmail.com">تواصل مع MOSTECHNO ↗</a>
+</section>
+
+<!-- CONTACT -->
+<section class="contact section" id="contact">
+<div>
+<span class="eyebrow">LET'S CONNECT</span>
+<h2>عندك سؤال أو<br><em>ملف تقني تقترحه؟</em></h2>
+</div>
+<a class="contact-email" href="mailto:mos3bko.technology@gmail.com">
+mos3bko.technology@gmail.com ↗
+</a>
+</section>
+
 </main>
-<footer><a class="brand" href="#home"><span class="brand-mark">M.</span><span>MOSTECHNO<small>TECH DOWNLOADS</small></span></a><span>© <span id="year"></span> MOSTECHNO. جميع الحقوق محفوظة.</span><a href="admin.html">لوحة المدير</a></footer>
-</body></html>
+
+<footer>
+<a class="brand" href="#home">
+<span class="brand-mark">M.</span>
+<span>MOSTECHNO<small>TECH DOWNLOADS</small></span>
+</a>
+<span>© <span id="year"></span> MOSTECHNO. جميع الحقوق محفوظة.</span>
+<a href="admin.html">لوحة المدير</a>
+</footer>
+
+</body>
+</html>
