@@ -7,19 +7,34 @@ const configured =
   !c.SUPABASE_ANON_KEY.startsWith("PASTE_");
 
 const db = configured && window.supabase
-  ? window.supabase.createClient(c.SUPABASE_URL, c.SUPABASE_ANON_KEY)
+  ? window.supabase.createClient(
+      c.SUPABASE_URL,
+      c.SUPABASE_ANON_KEY,
+      {
+        auth: {
+          autoRefreshToken: true,
+          persistSession: true,
+          detectSessionInUrl: true,
+          flowType: "implicit"
+        }
+      }
+    )
   : null;
 
 const $ = id => document.getElementById(id);
+
 const loginPanel = $("loginPanel");
 const dashboard = $("dashboard");
 const recoveryPanel = $("recoveryPanel");
 
 const bucket = "software-files";
+
 let editing = null;
+let recoveryMode = false;
 
 function msg(id, text) {
-  $(id).textContent = text;
+  const el = $(id);
+  if (el) el.textContent = text;
 }
 
 function safeName(name) {
@@ -33,55 +48,81 @@ function publicUrl(path) {
   return db.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
 
+/* إظهار لوحة الإدارة */
 function showDashboard() {
+  recoveryMode = false;
+
   recoveryPanel.classList.add("hidden");
   loginPanel.classList.add("hidden");
   dashboard.classList.remove("hidden");
+
   loadList();
 }
 
+/* إظهار تسجيل الدخول */
 function showLogin() {
+  recoveryMode = false;
+
   dashboard.classList.add("hidden");
   recoveryPanel.classList.add("hidden");
   loginPanel.classList.remove("hidden");
 }
 
+/* إظهار تغيير كلمة المرور */
 function showRecovery() {
+  recoveryMode = true;
+
+  dashboard.classList.add("hidden");
+  loginPanel.classList.add("hidden");
+  recoveryPanel.classList.remove("hidden");
+
+  msg("recoveryStatus", "");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+/* فحص إعدادات Supabase */
+if (!db) {
+  $("setupWarning").classList.remove("hidden");
   loginPanel.classList.add("hidden");
   dashboard.classList.add("hidden");
-  recoveryPanel.classList.remove("hidden");
+  recoveryPanel.classList.add("hidden");
 }
 
-async function refreshSession() {
-  if (!db) {
-    $("setupWarning").classList.remove("hidden");
-    loginPanel.classList.add("hidden");
-    return;
-  }
-
-  const { data, error } = await db.auth.getSession();
-
-  if (error) {
-    msg("loginStatus", "تعذر التحقق من الجلسة.");
-    return;
-  }
-
-  if (data.session) {
-    showDashboard();
-  }
-}
-
-/* استقبال رابط استعادة كلمة المرور */
+/* مراقبة جلسة المستخدم */
 if (db) {
   db.auth.onAuthStateChange((event, session) => {
+
     if (event === "PASSWORD_RECOVERY") {
       showRecovery();
+      return;
+    }
+
+    if (recoveryMode) return;
+
+    if (
+      event === "SIGNED_IN" ||
+      event === "INITIAL_SESSION" ||
+      event === "TOKEN_REFRESHED"
+    ) {
+      if (session) {
+        showDashboard();
+      }
+    }
+
+    if (event === "SIGNED_OUT") {
+      showLogin();
     }
   });
 
+  /* فحص رابط الاستعادة */
   const hash = window.location.hash;
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
 
-  if (hash.includes("type=recovery")) {
+  if (params.get("type") === "recovery") {
     showRecovery();
   }
 }
@@ -106,28 +147,49 @@ $("recoveryForm").addEventListener("submit", async e => {
   }
 
   const btn = $("recoveryBtn");
+
   btn.disabled = true;
   msg("recoveryStatus", "جارٍ تحديث كلمة المرور...");
 
   try {
-    const { error } = await db.auth.updateUser({
-      password: password
-    });
+    const { data, error } = await db.auth.getSession();
 
     if (error) throw error;
 
-    msg("recoveryStatus", "تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.");
+    if (!data.session) {
+      throw new Error(
+        "جلسة الاستعادة غير موجودة أو انتهت صلاحيتها. اطلب رابط استعادة جديداً."
+      );
+    }
+
+    const { error: updateError } = await db.auth.updateUser({
+      password: password
+    });
+
+    if (updateError) throw updateError;
 
     $("newPassword").value = "";
     $("confirmPassword").value = "";
 
+    msg(
+      "recoveryStatus",
+      "تم تغيير كلمة المرور بنجاح. جارٍ تسجيل الخروج..."
+    );
+
     await db.auth.signOut();
+
     showLogin();
 
-    msg("loginStatus", "تم تحديث كلمة المرور. سجل الدخول بكلمتك الجديدة.");
+    msg(
+      "loginStatus",
+      "تم تحديث كلمة المرور. سجل الدخول باستخدام كلمة المرور الجديدة."
+    );
 
   } catch (error) {
-    msg("recoveryStatus", "تعذر تغيير كلمة المرور: " + error.message);
+    msg(
+      "recoveryStatus",
+      "تعذر تغيير كلمة المرور: " + (error.message || "حدث خطأ.")
+    );
   } finally {
     btn.disabled = false;
   }
@@ -137,6 +199,8 @@ $("recoveryForm").addEventListener("submit", async e => {
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
 
+  if (!db) return;
+
   msg("loginStatus", "جارٍ التحقق...");
 
   const { error } = await db.auth.signInWithPassword({
@@ -145,30 +209,39 @@ $("loginForm").addEventListener("submit", async e => {
   });
 
   if (error) {
-    msg("loginStatus", "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.");
+    msg(
+      "loginStatus",
+      "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور."
+    );
     return;
   }
 
-  msg("loginStatus", "تم تسجيل الدخول.");
+  $("password").value = "";
+
   showDashboard();
 });
 
 /* تسجيل الخروج */
 $("logoutBtn").addEventListener("click", async () => {
+  if (!db) return;
+
   await db.auth.signOut();
   showLogin();
 });
 
-/* إدارة نموذج البرامج */
+/* تفريغ نموذج البرنامج */
 $("resetBtn").addEventListener("click", resetForm);
 
 function resetForm() {
   editing = null;
+
   $("programForm").reset();
   $("programId").value = "";
   $("oldPath").value = "";
+
   $("formTitle").textContent = "إضافة برنامج جديد";
   $("softwareFile").required = true;
+
   msg("formStatus", "");
 }
 
@@ -176,7 +249,10 @@ function resetForm() {
 $("programForm").addEventListener("submit", async e => {
   e.preventDefault();
 
+  if (!db) return;
+
   const btn = $("saveBtn");
+
   btn.disabled = true;
   msg("formStatus", "جارٍ حفظ البيانات ورفع الملف...");
 
@@ -191,12 +267,15 @@ $("programForm").addEventListener("submit", async e => {
     const image = $("imageFile").files[0];
 
     if (file) {
-      const path = `${id}/${Date.now()}-${safeName(file.name)}`;
+      const path =
+        `${id}/${Date.now()}-${safeName(file.name)}`;
 
-      const { error } = await db.storage.from(bucket).upload(path, file, {
-        upsert: false,
-        contentType: file.type || "application/octet-stream"
-      });
+      const { error } = await db.storage
+        .from(bucket)
+        .upload(path, file, {
+          upsert: false,
+          contentType: file.type || "application/octet-stream"
+        });
 
       if (error) throw error;
 
@@ -204,12 +283,15 @@ $("programForm").addEventListener("submit", async e => {
     }
 
     if (image) {
-      const path = `${id}/cover-${Date.now()}-${safeName(image.name)}`;
+      const path =
+        `${id}/cover-${Date.now()}-${safeName(image.name)}`;
 
-      const { error } = await db.storage.from(bucket).upload(path, image, {
-        upsert: false,
-        contentType: image.type
-      });
+      const { error } = await db.storage
+        .from(bucket)
+        .upload(path, image, {
+          upsert: false,
+          contentType: image.type
+        });
 
       if (error) throw error;
 
@@ -234,7 +316,9 @@ $("programForm").addEventListener("submit", async e => {
       status: $("status").value
     };
 
-    const { error } = await db.from("programs").upsert(row);
+    const { error } = await db
+      .from("programs")
+      .upsert(row);
 
     if (error) throw error;
 
@@ -245,11 +329,15 @@ $("programForm").addEventListener("submit", async e => {
     }
 
     msg("formStatus", "تم حفظ البرنامج بنجاح.");
+
     resetForm();
     await loadList();
 
   } catch (error) {
-    msg("formStatus", "لم يتم الحفظ: " + (error.message || "حدث خطأ."));
+    msg(
+      "formStatus",
+      "لم يتم الحفظ: " + (error.message || "حدث خطأ.")
+    );
   } finally {
     btn.disabled = false;
   }
@@ -257,7 +345,10 @@ $("programForm").addEventListener("submit", async e => {
 
 /* عرض البرامج */
 async function loadList() {
+  if (!db) return;
+
   const box = $("programList");
+
   box.textContent = "جاري التحميل...";
 
   const { data, error } = await db
@@ -266,7 +357,8 @@ async function loadList() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    box.textContent = "تعذر جلب البرامج. تحقق من إعدادات قاعدة البيانات.";
+    box.textContent =
+      "تعذر جلب البرامج. تحقق من إعدادات قاعدة البيانات.";
     return;
   }
 
@@ -285,26 +377,45 @@ async function loadList() {
           ${p.status === "published" ? "منشور" : "مسودة"}
         </small>
       </div>
+
       <div class="admin-actions">
-        <button class="admin-btn secondary" data-edit="${p.id}">تعديل</button>
-        <button class="admin-btn danger" data-delete="${p.id}">حذف</button>
+        <button
+          class="admin-btn secondary"
+          data-edit="${escapeHtml(p.id)}">
+          تعديل
+        </button>
+
+        <button
+          class="admin-btn danger"
+          data-delete="${escapeHtml(p.id)}">
+          حذف
+        </button>
       </div>
     </div>
   `).join("");
 
   box.querySelectorAll("[data-edit]").forEach(button => {
     button.addEventListener("click", () => {
-      editProgram(data.find(p => p.id === button.dataset.edit));
+      const program = data.find(
+        p => p.id === button.dataset.edit
+      );
+
+      if (program) editProgram(program);
     });
   });
 
   box.querySelectorAll("[data-delete]").forEach(button => {
     button.addEventListener("click", () => {
-      deleteProgram(data.find(p => p.id === button.dataset.delete));
+      const program = data.find(
+        p => p.id === button.dataset.delete
+      );
+
+      if (program) deleteProgram(program);
     });
   });
 }
 
+/* حماية النصوص */
 function escapeHtml(s = "") {
   return String(s).replace(/[&<>"']/g, c => ({
     "&": "&amp;",
@@ -315,11 +426,13 @@ function escapeHtml(s = "") {
   })[c]);
 }
 
+/* تعديل برنامج */
 function editProgram(p) {
   editing = p;
 
   $("programId").value = p.id;
   $("oldPath").value = p.file_path;
+
   $("title").value = p.title;
   $("category").value = p.category;
   $("version").value = p.version || "";
@@ -329,17 +442,28 @@ function editProgram(p) {
   $("status").value = p.status;
 
   $("softwareFile").required = false;
+
   $("formTitle").textContent = "تعديل: " + p.title;
 
-  msg("formStatus", "اترك ملف البرنامج فارغاً للاحتفاظ بالملف الحالي.");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  msg(
+    "formStatus",
+    "اترك ملف البرنامج فارغاً للاحتفاظ بالملف الحالي."
+  );
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
-/* حذف البرامج */
+/* حذف برنامج */
 async function deleteProgram(p) {
   if (!confirm(`هل تريد حذف "${p.title}"؟`)) return;
 
-  const { error } = await db.from("programs").delete().eq("id", p.id);
+  const { error } = await db
+    .from("programs")
+    .delete()
+    .eq("id", p.id);
 
   if (error) {
     alert("تعذر حذف البرنامج.");
@@ -353,13 +477,43 @@ async function deleteProgram(p) {
     const i = p.image_url.indexOf(marker);
 
     if (i >= 0) {
-      paths.push(decodeURIComponent(p.image_url.slice(i + marker.length)));
+      paths.push(
+        decodeURIComponent(
+          p.image_url.slice(i + marker.length)
+        )
+      );
     }
   }
 
   await db.storage.from(bucket).remove(paths);
-  loadList();
+
+  await loadList();
 }
 
 /* بدء التشغيل */
+async function refreshSession() {
+  if (!db) return;
+
+  const hash = window.location.hash;
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+
+  if (params.get("type") === "recovery") {
+    showRecovery();
+    return;
+  }
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    msg("loginStatus", "تعذر التحقق من الجلسة.");
+    return;
+  }
+
+  if (data.session) {
+    showDashboard();
+  } else if (!recoveryMode) {
+    showLogin();
+  }
+}
+
 refreshSession();
